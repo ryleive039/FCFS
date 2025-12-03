@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FCFS CPU Scheduling </title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #eef1f5;
+    margin: 0;
+    padding: 0;
+  }
+
+  header {
+    background: #6a182b;
+    color: white;
+    padding: 30px 20px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+
+  header h1 {
+    font-size: 2rem;
+    margin-bottom: 5px;
+  }
+
+  header p {
+    font-size: 1rem;
+    opacity: 0.85;
+    margin: 0;
+  }
+
+  .app-card {
+    background: white;
+    padding: 30px 25px;
+    margin: 30px auto;
+    border-radius: 15px;
+    max-width: 1100px;
+    box-shadow: 0 6px 20px rgba(99, 67, 67, 0.08);
+  }
+
+  .app-card h4 {
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #865155;
+  }
+
+  .table input {
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 5px;
+    border: 1px solid #cbd5e1;
+    padding: 4px 8px;
+  }
+
+  .delete-btn {
+    background: #dc2626;
+    color: white;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 8px;
+    transition: 0.2s;
+  }
+
+  .delete-btn:hover {
+    opacity: 0.85;
+  }
+
+  .btn-action {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    background: #421925;
+    color: white;
+    border: none;
+    transition: 0.12s ease-in-out;
+  }
+
+  .btn-action:hover {
+    opacity: 0.9;
+  }
+
+  .delete-btn {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    border-radius: 6px;
+  }
+
+  @media (max-width: 575.98px) {
+    .btn-action {
+      width: 100%;
+      margin-bottom: 6px;
+    }
+    .gantt-block {
+      min-width: 48px;
+      font-size: 12px;
+      padding: 6px 8px;
+    }
+  }
+
+  .gantt-container {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    padding: 10px 0;
+  }
+
+  .gantt-block {
+    background: #f5f0ef;
+    border-radius: 8px;
+    border: 1px solid #7b4a47;
+    min-width: 60px;
+    padding: 10px 12px;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 14px;
+    color: #4f2429;
+    transition: transform 0.2s;
+  }
+
+  .gantt-block:hover {
+    transform: translateY(-3px);
+  }
+
+  .footer-time {
+    font-size: 12px;
+    margin-top: 4px;
+    color: #7b4a47;
+    font-weight: 500;
+  }
+
+  
+  .table-responsive {
+    overflow-x: auto;
+  }
+
+  .deleted-list {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    color: #6b6b6b;
+  }
+
+  .deleted-item {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    background: #fff6f6;
+    border: 1px solid #f5c6cb;
+    padding: 6px 8px;
+    border-radius: 8px;
+    margin-right: 8px;
+  }
+
+  .deleted-item button {
+    background: #0b7285;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  
+  table.table {
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    font-size: 0.875rem;
+  }
+
+  table.table thead th {
+    background: #421925;
+    color: white;
+    border: none;
+    padding: 6px 8px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  table.table tbody td {
+    vertical-align: middle;
+    padding: 4px 8px;
+    text-align: center;
+  }
+
+  .table input.form-control-sm {
+    padding: 2px 6px;
+    font-size: 0.8rem;
+  }
+
+  .table-responsive {
+    overflow-x: auto;
+  }
+</style>
+
+</style>
+
+
+</head>
+<body>
+
+<header>
+  <h1 class="mb-0">First-Come, First-Serve scheduling</h1>
+  
+</header>
+
+<div class="container app-card">
+
+  <h4 class="mb-3">Processes</h4>
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle" id="processTable">
+      <thead class="table-dark">
+        <tr>
+          <th style="width: 35%;">Process Name</th>
+          <th style="width: 20%;">Arrival Time</th>
+          <th style="width: 20%;">Burst Time</th>
+          <th style="width: 25%;">Action</th>
+        </tr>
+      </thead>
+      <tbody id="processTableBody">
+   
+      </tbody>
+    </table>
+  </div>
+
+
+  <div class="d-flex flex-column flex-sm-row justify-content-center gap-2 my-3">
+    <button class="btn-action" id="addBtn">Add Process</button>
+    <button class="btn-action" id="genBtn">Generate Results</button>
+  </div>
+
+  <div id="deletedList" class="deleted-list"></div>
+
+
+  <h4 class="mt-4 mb-2">Results</h4>
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead >
+        <tr>
+          <th>Process</th>
+          <th>Arrival Time</th>
+          <th>Burst Time</th>
+          <th>Completion</th>
+          <th>Turnaround</th>
+          <th>Waiting</th>
+        </tr>
+      </thead>
+      <tbody id="resultTable"></tbody>
+    </table>
+  </div>
+
+ 
+  <h4 class="mt-4 mb-2">Gantt Chart</h4>
+  <div id="ganttChart" class="gantt-container"></div>
+
+</div>
+
+<script>
+  
+  let processCount = 0;
+
+  const addBtn = document.getElementById('addBtn');
+  const genBtn = document.getElementById('genBtn');
+  const processTableBody = document.getElementById('processTableBody');
+  const resultTable = document.getElementById('resultTable');
+  const ganttChart = document.getElementById('ganttChart');
+
+  addBtn.addEventListener('click', addProcess);
+  genBtn.addEventListener('click', calculateFCFS);
+
+  function addProcess() {
+    processCount++;
+    const defaultName = 'P' + processCount;
+
+    const tr = document.createElement('tr');
+    tr.dataset.pid = defaultName;
+
+    tr.innerHTML = `
+      <td><input type="text" value="${defaultName}" class="form-control form-control-sm name-input" /></td>
+      <td><input type="number" min="0" class="form-control form-control-sm arrival-input" /></td>
+      <td><input type="number" min="1" class="form-control form-control-sm burst-input" /></td>
+      <td>
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="delete-btn" title="Delete row">Delete</button>
+        </div>
+      </td>
+    `;
+
+    tr.querySelector('.delete-btn').addEventListener('click', () => deleteProcessRow(tr));
+
+    processTableBody.appendChild(tr);
+
+    const arrivalInput = tr.querySelector('.arrival-input');
+    if (arrivalInput) arrivalInput.focus();
+  }
+
+  const deletedProcesses = [];
+
+  function updateDeletedList() {
+    const deletedList = document.getElementById('deletedList');
+    if (!deletedList) return;
+    if (deletedProcesses.length === 0) {
+      deletedList.innerHTML = '';
+      return;
+    }
+
+    deletedList.innerHTML = '<strong>Deleted Processes:</strong> ' + deletedProcesses.map((d, idx) => `\n      <span class="deleted-item">${d.name} (AT:${d.arrival}, BT:${d.burst}) <button data-idx="${idx}">Restore</button></span>`).join('');
+
+    Array.from(deletedList.querySelectorAll('button')).forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const idx = Number(btn.getAttribute('data-idx'));
+        restoreDeleted(idx);
+      });
+    });
+  }
+
+  function deleteProcessRow(tr) {
+    const rawName = (tr.querySelector('.name-input')?.value || '').trim();
+    const pid = tr.dataset.pid;
+    const name = rawName || pid || '';
+    const arrival = tr.querySelector('.arrival-input')?.value;
+    const burst = tr.querySelector('.burst-input')?.value;
+
+    const at = arrival === '' ? null : Number(arrival);
+    const bt = burst === '' ? null : Number(burst);
+
+    deletedProcesses.push({ name, pid, arrival: at, burst: bt });
+    tr.remove();
+    updateDeletedList();
+  }
+
+  function restoreDeleted(index) {
+    if (index < 0 || index >= deletedProcesses.length) return;
+    const d = deletedProcesses[index];
+
+    addProcess();
+    const rows = Array.from(processTableBody.querySelectorAll('tr'));
+    const newRow = rows[rows.length - 1];
+    if (!newRow) return;
+
+    const nameInput = newRow.querySelector('.name-input');
+    const arrivalInput = newRow.querySelector('.arrival-input');
+    const burstInput = newRow.querySelector('.burst-input');
+
+    if (nameInput) nameInput.value = d.name || d.pid || '';
+    if (arrivalInput && d.arrival !== null) arrivalInput.value = d.arrival;
+    if (burstInput && d.burst !== null) burstInput.value = d.burst;
+
+    const currentRows = Array.from(processTableBody.querySelectorAll('tr'));
+    
+    processTableBody.removeChild(newRow);
+
+    let inserted = false;
+    for (let i = 0; i < currentRows.length - 1; i++) {
+      const r = currentRows[i];
+      const aVal = r.querySelector('.arrival-input')?.value;
+      const aNum = aVal === '' ? Infinity : Number(aVal);
+      const dArrival = d.arrival === null ? Infinity : Number(d.arrival);
+      if (dArrival < aNum) {
+        processTableBody.insertBefore(newRow, r);
+        inserted = true;
+        break;
+      }
+    }
+    if (!inserted) processTableBody.appendChild(newRow);
+
+    deletedProcesses.splice(index, 1);
+    updateDeletedList();
+  }
+
+  function calculateFCFS() {
+    const rows = Array.from(processTableBody.querySelectorAll('tr'));
+    if (rows.length === 0) {
+      alert('Please add at least one process.');
+      return;
+    }
+
+    const processes = [];
+
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      const nameInput = row.querySelector('.name-input');
+      const arrivalInput = row.querySelector('.arrival-input');
+      const burstInput = row.querySelector('.burst-input');
+
+      const name = (nameInput?.value || '').trim();
+      const arrival = arrivalInput?.value;
+      const burst = burstInput?.value;
+
+      if (arrival === '' || burst === '') {
+        alert('Arrival Time and Burst Time must not be empty.');
+        return;
+      }
+
+      const at = Number(arrival);
+      const bt = Number(burst);
+
+      if (!Number.isFinite(at) || !Number.isFinite(bt) || at < 0 || bt <= 0) {
+        alert('Arrival must be ≥ 0 and Burst must be > 0.');
+        return;
+      }
+
+      processes.push({
+        name: name || `P${i+1}`,
+        arrival: at,
+        burst: bt
+      });
+    }
+
+  
+    processes.sort((a,b) => a.arrival - b.arrival);
+
+   
+    let time = 0;
+    const results = [];
+    let ganttHTML = '';
+
+    processes.forEach(p => {
+      const start = Math.max(time, p.arrival);
+      const completion = start + p.burst;
+      const tat = completion - p.arrival;
+      const wt = tat - p.burst;
+
+      results.push({ ...p, start, completion, tat, wt });
+
+ 
+      ganttHTML += `
+        <div class="gantt-block">
+          <div>${p.name}</div>
+          <div class="footer-time">${start} - ${completion}</div>
+        </div>
+      `;
+
+      time = completion;
+    });
+
+    resultTable.innerHTML = '';
+    results.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${r.name}</td>
+        <td>${r.arrival}</td>
+        <td>${r.burst}</td>
+        <td>${r.completion}</td>
+        <td>${r.tat}</td>
+        <td>${r.wt}</td>
+      `;
+      resultTable.appendChild(tr);
+    });
+
+  
+    ganttChart.innerHTML = ganttHTML;
+  }
+
+  
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
